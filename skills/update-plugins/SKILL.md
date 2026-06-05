@@ -26,9 +26,15 @@ If the script returns empty or produces no output:
 
 Call `skillstack_check_updates` with the slugs and current versions from Step 1.
 
-If no updates available, tell the user all plugins are up to date.
+The response has four parts — handle each; **do not treat an empty `updates_available` as "all up to date"** unless `archived` and `unknown` are also empty (a renamed/pulled plugin must never read as a silent all-clear):
 
-If updates are available, list them and ask which to update. Tailor messaging by license type (from `skillstack_list`):
+- **`updates_available[]`**: plugins with a newer version. List them and ask which to update, then apply in Step 3 under the **same slug** the buyer has installed.
+  - If an entry has `renamed_from` / `canonical_slug`, the creator renamed the plugin. Tell the user (e.g. *"`old-name` was renamed to `new-name`"*); the update still applies in place under the installed slug — no reinstall needed.
+- **`archived[]`**: the creator **pulled the plugin from sale**. Tell the user they keep their installed version (`frozen_version`) and there are no new updates — this is expected, not an error, and their access is retained. Do NOT try to update these.
+- **`unknown[]`**: the slug isn't on SkillStack (removed, or never registered). Show the per-entry `message` (recourse: re-resolve with `/skillstack:activate-license` using their key, or contact the creator). Never drop these silently.
+- If all three lists are empty, then tell the user everything is up to date.
+
+Tailor update messaging by license type (from `skillstack_list`):
 - **onetime**: Update available but their license covers current version only — suggest lifetime upgrade
 - **subscription**: Update included while active. If 403 on install, subscription may have lapsed
 - **lifetime**: Update included
