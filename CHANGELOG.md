@@ -4,6 +4,27 @@ All notable changes to the SkillStack buyer plugin will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.7.0] - 2026-06-05
+
+### Changed — agent-first failure handling (no silent failures)
+
+- **`/activate-license`** now branches on the worker's structured `status` for
+  every failure (the worker stopped returning bare strings): added explicit
+  handling for `plugin_not_found`, `disabled`, `free`, `persist_failed`, and a
+  named **transport/network-error** branch (retry, don't blame the key). Each
+  branch tells the user exactly what failed and the recourse, and surfaces
+  `creator_contact` when the creator is the one who must act.
+- **`/install-plugin`** now distinguishes **401** (token missing/expired →
+  re-activate to refresh `~/.npmrc`) from **403** (valid token, not entitled →
+  activate a license for this plugin), and handles a plugin that isn't in the
+  catalog (typo or pulled from sale) instead of attempting a doomed install.
+- **`/update-plugins`** consumes the worker's new `check_updates` signals: a
+  **renamed** plugin updates in place and the user is told the new name; an
+  **archived** plugin (creator pulled it from sale) is reported as "you keep
+  your version, no new updates" rather than a false "all up to date"; an
+  **unknown** slug is surfaced with recourse. Fixes the silent false all-clear
+  for renamed/archived plugins.
+
 ## [1.6.3] - 2026-03-12
 
 ### Fixed

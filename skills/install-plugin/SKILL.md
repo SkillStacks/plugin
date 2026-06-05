@@ -30,7 +30,11 @@ From `skillstack_list`, check the plugin's `license_model`, `is_freemium`, and `
 
 If `creator_contact` is available, show it for paid plugins.
 
-**403 handling**: If user has an `sst_*` token but install fails with 403, they need to activate a license for THIS specific plugin → run `/skillstack:activate-license`. If the issue persists after activation, suggest reaching out to **support@skillstack.sh**.
+If the named plugin isn't in `skillstack_list` (typo, or the creator pulled it from sale), tell the user it's not currently available on SkillStack and offer the catalog — don't attempt the install. If they have a license key for it, `/skillstack:activate-license` can resolve the key to the right (possibly renamed) plugin.
+
+**Install auth errors — distinguish 401 from 403** (the npm install in Step 4 surfaces these):
+- **403 (Forbidden)**: the token is valid but not entitled to THIS plugin. Activate a license for it → run `/skillstack:activate-license`. If it persists after activating, **support@skillstack.sh**.
+- **401 (Unauthorized)**: the `sst_*` token is missing/invalid/expired — a different problem from 403. Re-run `/skillstack:activate-license` to re-issue the token and reset `~/.npmrc` (`//mcp.skillstack.sh/:_authToken`). Don't tell the user they aren't entitled — they may well be; the token just needs refreshing.
 
 ### Step 4: Install
 
